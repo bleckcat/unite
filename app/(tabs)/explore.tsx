@@ -5,6 +5,12 @@ import { Alert, FlatList, Pressable, StyleSheet, View } from "react-native";
 import { EventCard } from "@/components/event-card";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
+import {
+  BorderRadius,
+  BrandColors,
+  FontSizes,
+  Spacing,
+} from "@/constants/theme";
 import { mockEvents } from "@/data/mock-events";
 import { Event } from "@/types/event";
 import {
@@ -120,34 +126,34 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    paddingHorizontal: 16,
+    paddingHorizontal: Spacing.lg,
     paddingTop: 60,
-    paddingBottom: 16,
+    paddingBottom: Spacing.lg,
   },
   headerTitle: {
-    fontSize: 32,
+    fontSize: FontSizes.huge,
     marginBottom: 4,
   },
   subtitle: {
-    fontSize: 16,
+    fontSize: FontSizes.md,
     opacity: 0.7,
   },
   listContent: {
-    padding: 16,
+    padding: Spacing.lg,
   },
   leaveButton: {
-    backgroundColor: "#FF3B30",
-    marginHorizontal: 16,
-    marginTop: -8,
-    marginBottom: 16,
-    paddingVertical: 12,
-    borderRadius: 8,
+    backgroundColor: BrandColors.danger,
+    marginHorizontal: Spacing.lg,
+    marginTop: -Spacing.sm,
+    marginBottom: Spacing.lg,
+    paddingVertical: Spacing.md,
+    borderRadius: BorderRadius.md,
     alignItems: "center",
   },
   leaveButtonText: {
     color: "#fff",
     fontWeight: "600",
-    fontSize: 14,
+    fontSize: FontSizes.base,
   },
   emptyContainer: {
     flex: 1,
@@ -156,12 +162,12 @@ const styles = StyleSheet.create({
     paddingVertical: 60,
   },
   emptyText: {
-    fontSize: 18,
+    fontSize: FontSizes.lg,
     fontWeight: "600",
-    marginBottom: 8,
+    marginBottom: Spacing.sm,
   },
   emptySubtext: {
-    fontSize: 14,
+    fontSize: FontSizes.base,
     opacity: 0.7,
     textAlign: "center",
   },

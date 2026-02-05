@@ -1,3 +1,10 @@
+import {
+  BorderRadius,
+  BrandColors,
+  CommonStyles,
+  FontSizes,
+  Spacing,
+} from "@/constants/theme";
 import { Event } from "@/types/event";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
@@ -19,7 +26,7 @@ export function EventCard({
   const router = useRouter();
 
   const handleCardPress = () => {
-    router.push(`/event/${event.id}`);
+    router.push(`/event/${event.id}` as any);
   };
 
   return (
@@ -91,32 +98,27 @@ export function EventCard({
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 12,
-    overflow: "hidden",
-    marginBottom: 16,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    ...CommonStyles.card,
+    borderRadius: BorderRadius.xl,
+    marginBottom: Spacing.lg,
   },
   eventImage: {
     width: "100%",
     height: 200,
   },
   contentContainer: {
-    padding: 16,
+    padding: Spacing.lg,
   },
   header: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 12,
+    marginBottom: Spacing.md,
   },
   organizerImage: {
     width: 40,
     height: 40,
-    borderRadius: 20,
-    marginRight: 12,
+    borderRadius: BorderRadius.circle,
+    marginRight: Spacing.md,
   },
   headerText: {
     flex: 1,
@@ -124,28 +126,28 @@ const styles = StyleSheet.create({
   titleRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: Spacing.sm,
   },
   eventName: {
-    fontSize: 18,
+    fontSize: FontSizes.lg,
   },
   verifiedBadge: {
-    backgroundColor: "#4CAF50",
+    backgroundColor: BrandColors.verified,
     color: "#fff",
-    fontSize: 12,
-    paddingHorizontal: 6,
+    fontSize: FontSizes.sm,
+    paddingHorizontal: Spacing.sm,
     paddingVertical: 2,
-    borderRadius: 10,
+    borderRadius: BorderRadius.md,
   },
   organizerName: {
-    fontSize: 12,
+    fontSize: FontSizes.sm,
     opacity: 0.7,
     marginTop: 2,
   },
   description: {
-    fontSize: 14,
+    fontSize: FontSizes.base,
     lineHeight: 20,
-    marginBottom: 12,
+    marginBottom: Spacing.md,
     opacity: 0.8,
   },
   footer: {
@@ -154,21 +156,21 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   participants: {
-    fontSize: 12,
+    fontSize: FontSizes.sm,
     opacity: 0.7,
   },
   participateButton: {
-    backgroundColor: "#007AFF",
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 8,
+    ...CommonStyles.button,
+    backgroundColor: BrandColors.primary,
+    paddingHorizontal: Spacing.xl,
+    paddingVertical: Spacing.md,
   },
   participatingButton: {
-    backgroundColor: "#4CAF50",
+    backgroundColor: BrandColors.secondary,
   },
   participateButtonText: {
     color: "#fff",
     fontWeight: "600",
-    fontSize: 14,
+    fontSize: FontSizes.base,
   },
 });

@@ -6,6 +6,7 @@ import { EventCard } from "@/components/event-card";
 import { FilterBar } from "@/components/filter-bar";
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
+import { FontSizes, Spacing } from "@/constants/theme";
 import { mockEvents } from "@/data/mock-events";
 import { EventFilters } from "@/types/event";
 import {
@@ -83,7 +84,7 @@ export default function HomeScreen() {
 
     if (participating) {
       // Already participating, navigate to event page
-      router.push(`/event/${eventId}`);
+      router.push(`/event/${eventId}` as any);
     } else {
       // Show confirmation dialog
       Alert.alert(
@@ -101,7 +102,7 @@ export default function HomeScreen() {
                 await addParticipation(eventId);
                 await loadParticipatingEvents(); // Refresh the list
                 // Navigate to event page
-                router.push(`/event/${eventId}`);
+                router.push(`/event/${eventId}` as any);
               } catch (error) {
                 Alert.alert("Error", "Failed to join event. Please try again.");
               }
@@ -153,15 +154,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    paddingHorizontal: 16,
+    paddingHorizontal: Spacing.lg,
     paddingTop: 60,
-    paddingBottom: 16,
+    paddingBottom: Spacing.lg,
   },
   headerTitle: {
-    fontSize: 32,
+    fontSize: FontSizes.huge,
   },
   listContent: {
-    padding: 16,
+    padding: Spacing.lg,
   },
   emptyContainer: {
     flex: 1,
@@ -170,12 +171,12 @@ const styles = StyleSheet.create({
     paddingVertical: 60,
   },
   emptyText: {
-    fontSize: 18,
+    fontSize: FontSizes.lg,
     fontWeight: "600",
-    marginBottom: 8,
+    marginBottom: Spacing.sm,
   },
   emptySubtext: {
-    fontSize: 14,
+    fontSize: FontSizes.base,
     opacity: 0.7,
   },
 });

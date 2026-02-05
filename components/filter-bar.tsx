@@ -1,3 +1,9 @@
+import {
+  BorderRadius,
+  BrandColors,
+  FontSizes,
+  Spacing,
+} from "@/constants/theme";
 import { useColorScheme } from "@/hooks/use-color-scheme";
 import { EventFilters } from "@/types/event";
 import { useState } from "react";
@@ -59,7 +65,7 @@ export function FilterBar({ filters, onFiltersChange }: FilterBarProps) {
           />
         </View>
         <Pressable
-          style={styles.toggleButton}
+          style={[styles.toggleButton, isDark && styles.toggleButtonDark]}
           onPress={() => setIsExpanded(!isExpanded)}
         >
           <ThemedText style={styles.toggleIcon}>
@@ -217,34 +223,34 @@ export function FilterBar({ filters, onFiltersChange }: FilterBarProps) {
 
 const styles = StyleSheet.create({
   container: {
-    padding: 16,
+    padding: Spacing.lg,
     borderBottomWidth: 1,
     borderBottomColor: "#e0e0e0",
   },
   searchRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: Spacing.sm,
   },
   searchContainer: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#f5f5f5",
-    borderRadius: 10,
-    paddingHorizontal: 12,
+    borderRadius: BorderRadius.md,
+    paddingHorizontal: Spacing.md,
   },
   searchContainerDark: {
     backgroundColor: "#2c2c2c",
   },
   searchIcon: {
-    fontSize: 18,
-    marginRight: 8,
+    fontSize: FontSizes.lg,
+    marginRight: Spacing.sm,
   },
   searchInput: {
     flex: 1,
     height: 44,
-    fontSize: 16,
+    fontSize: FontSizes.md,
     color: "#000",
   },
   searchInputDark: {
@@ -255,42 +261,44 @@ const styles = StyleSheet.create({
     height: 44,
     justifyContent: "center",
     alignItems: "center",
-    backgroundColor: "#007AFF",
-    borderRadius: 10,
+    backgroundColor: "#f0f0f0",
+    borderRadius: BorderRadius.md,
+  },
+  toggleButtonDark: {
+    backgroundColor: "#2c2c2c",
   },
   toggleIcon: {
-    fontSize: 16,
+    fontSize: FontSizes.md,
   },
   filtersSection: {
-    gap: 12,
-    marginTop: 16,
+    gap: Spacing.md,
+    marginTop: Spacing.lg,
   },
   filterGroup: {
-    gap: 8,
+    gap: Spacing.sm,
   },
   filterLabel: {
-    fontSize: 14,
+    fontSize: FontSizes.base,
     fontWeight: "600",
   },
   filterButtons: {
     flexDirection: "row",
-    gap: 8,
+    gap: Spacing.sm,
   },
   filterButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: "#f0f0f0",
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.sm,
+    borderRadius: BorderRadius.round,
+    backgroundColor: "rgba(128, 128, 128, 0.15)",
     borderWidth: 1,
-    borderColor: "#e0e0e0",
+    borderColor: "rgba(128, 128, 128, 0.3)",
   },
   filterButtonActive: {
-    backgroundColor: "#007AFF",
-    borderColor: "#007AFF",
+    backgroundColor: BrandColors.primary,
+    borderColor: BrandColors.primary,
   },
   filterButtonText: {
-    fontSize: 14,
-    color: "#333",
+    fontSize: FontSizes.base,
   },
   filterButtonTextActive: {
     color: "#fff",
@@ -298,16 +306,16 @@ const styles = StyleSheet.create({
   },
   customInputContainer: {
     flexDirection: "row",
-    gap: 8,
+    gap: Spacing.sm,
     alignItems: "center",
   },
   customInput: {
     flex: 1,
     height: 40,
     backgroundColor: "#f5f5f5",
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    fontSize: 14,
+    borderRadius: BorderRadius.md,
+    paddingHorizontal: Spacing.md,
+    fontSize: FontSizes.base,
     color: "#000",
   },
   customInputDark: {
@@ -315,40 +323,40 @@ const styles = StyleSheet.create({
     color: "#fff",
   },
   customApplyButton: {
-    backgroundColor: "#007AFF",
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 8,
+    backgroundColor: BrandColors.primary,
+    paddingHorizontal: Spacing.lg,
+    paddingVertical: Spacing.md,
+    borderRadius: BorderRadius.md,
   },
   customApplyButtonText: {
     color: "#fff",
     fontWeight: "600",
-    fontSize: 14,
+    fontSize: FontSizes.base,
   },
   toggleRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 10,
+    gap: Spacing.md,
   },
   checkbox: {
     width: 24,
     height: 24,
-    borderRadius: 6,
+    borderRadius: Spacing.sm,
     borderWidth: 2,
     borderColor: "#ccc",
     justifyContent: "center",
     alignItems: "center",
   },
   checkboxActive: {
-    backgroundColor: "#007AFF",
-    borderColor: "#007AFF",
+    backgroundColor: BrandColors.primary,
+    borderColor: BrandColors.primary,
   },
   checkmark: {
     color: "#fff",
-    fontSize: 14,
+    fontSize: FontSizes.base,
     fontWeight: "bold",
   },
   toggleLabel: {
-    fontSize: 14,
+    fontSize: FontSizes.base,
   },
 });

@@ -1,8 +1,14 @@
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
+import {
+  BorderRadius,
+  BrandColors,
+  FontSizes,
+  Spacing,
+} from "@/constants/theme";
 import { mockEvents } from "@/data/mock-events";
 import { Image } from "expo-image";
-import { useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams } from "expo-router";
 import { ScrollView, StyleSheet } from "react-native";
 
 export default function EventDetailScreen() {
@@ -11,78 +17,96 @@ export default function EventDetailScreen() {
 
   if (!event) {
     return (
-      <ThemedView style={styles.container}>
-        <ThemedText type="title">Event not found</ThemedText>
-      </ThemedView>
+      <>
+        <Stack.Screen
+          options={{
+            title: "Event Not Found",
+            headerBackTitle: "Go Back",
+          }}
+        />
+        <ThemedView style={styles.container}>
+          <ThemedText type="title">Event not found</ThemedText>
+        </ThemedView>
+      </>
     );
   }
 
   return (
-    <ScrollView style={styles.container}>
-      <Image
-        source={{ uri: event.photo }}
-        style={styles.eventImage}
-        contentFit="cover"
+    <>
+      <Stack.Screen
+        options={{
+          title: event.name,
+          headerBackTitle: "Go Back",
+        }}
       />
+      <ScrollView style={styles.container}>
+        <Image
+          source={{ uri: event.photo }}
+          style={styles.eventImage}
+          contentFit="cover"
+        />
 
-      <ThemedView style={styles.content}>
-        <ThemedView style={styles.header}>
-          <ThemedText type="title" style={styles.title}>
-            {event.name}
-          </ThemedText>
-          {event.verified && (
-            <ThemedText style={styles.verifiedBadge}>✓ Verified</ThemedText>
-          )}
-        </ThemedView>
+        <ThemedView style={styles.content}>
+          <ThemedView style={styles.header}>
+            <ThemedText type="title" style={styles.title}>
+              {event.name}
+            </ThemedText>
+            {event.verified && (
+              <ThemedText style={styles.verifiedBadge}>✓ Verified</ThemedText>
+            )}
+          </ThemedView>
 
-        <ThemedView style={styles.organizerSection}>
-          {event.organizer.image && (
-            <Image
-              source={{ uri: event.organizer.image }}
-              style={styles.organizerImage}
-              contentFit="cover"
-            />
-          )}
-          <ThemedView>
-            <ThemedText style={styles.organizerLabel}>Organized by</ThemedText>
-            <ThemedText type="defaultSemiBold">
-              {event.organizer.name}
+          <ThemedView style={styles.organizerSection}>
+            {event.organizer.image && (
+              <Image
+                source={{ uri: event.organizer.image }}
+                style={styles.organizerImage}
+                contentFit="cover"
+              />
+            )}
+            <ThemedView>
+              <ThemedText style={styles.organizerLabel}>
+                Organized by
+              </ThemedText>
+              <ThemedText type="defaultSemiBold">
+                {event.organizer.name}
+              </ThemedText>
+            </ThemedView>
+          </ThemedView>
+
+          <ThemedView style={styles.statsSection}>
+            <ThemedView style={styles.statItem}>
+              <ThemedText style={styles.statValue}>
+                {event.participantCount.toLocaleString()}
+              </ThemedText>
+              <ThemedText style={styles.statLabel}>Participants</ThemedText>
+            </ThemedView>
+            <ThemedView style={styles.statItem}>
+              <ThemedText style={styles.statValue}>
+                {event.location.city}
+              </ThemedText>
+              <ThemedText style={styles.statLabel}>Location</ThemedText>
+            </ThemedView>
+          </ThemedView>
+
+          <ThemedView style={styles.descriptionSection}>
+            <ThemedText type="subtitle" style={styles.sectionTitle}>
+              About this event
+            </ThemedText>
+            <ThemedText style={styles.description}>
+              {event.description}
+            </ThemedText>
+          </ThemedView>
+
+          {/* Placeholder for more details */}
+          <ThemedView style={styles.placeholderSection}>
+            <ThemedText style={styles.placeholderText}>
+              More event details will be added here...
             </ThemedText>
           </ThemedView>
         </ThemedView>
-
-        <ThemedView style={styles.statsSection}>
-          <ThemedView style={styles.statItem}>
-            <ThemedText style={styles.statValue}>
-              {event.participantCount.toLocaleString()}
-            </ThemedText>
-            <ThemedText style={styles.statLabel}>Participants</ThemedText>
-          </ThemedView>
-          <ThemedView style={styles.statItem}>
-            <ThemedText style={styles.statValue}>
-              {event.location.city}
-            </ThemedText>
-            <ThemedText style={styles.statLabel}>Location</ThemedText>
-          </ThemedView>
-        </ThemedView>
-
-        <ThemedView style={styles.descriptionSection}>
-          <ThemedText type="subtitle" style={styles.sectionTitle}>
-            About this event
-          </ThemedText>
-          <ThemedText style={styles.description}>
-            {event.description}
-          </ThemedText>
-        </ThemedView>
-
-        {/* Placeholder for more details */}
-        <ThemedView style={styles.placeholderSection}>
-          <ThemedText style={styles.placeholderText}>
-            More event details will be added here...
-          </ThemedText>
-        </ThemedView>
-      </ThemedView>
-    </ScrollView>
+      </ScrollView>
+    </>
   );
 }
 
@@ -95,31 +119,31 @@ const styles = StyleSheet.create({
     height: 300,
   },
   content: {
-    padding: 20,
+    padding: Spacing.xl,
   },
   header: {
-    marginBottom: 20,
+    marginBottom: Spacing.xl,
   },
   title: {
-    fontSize: 28,
-    marginBottom: 8,
+    fontSize: FontSizes.xxxl,
+    marginBottom: Spacing.sm,
   },
   verifiedBadge: {
-    backgroundColor: "#4CAF50",
+    backgroundColor: BrandColors.verified,
     color: "#fff",
-    fontSize: 14,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 16,
+    fontSize: FontSizes.base,
+    paddingHorizontal: Spacing.md,
+    paddingVertical: Spacing.sm,
+    borderRadius: BorderRadius.lg,
     alignSelf: "flex-start",
     fontWeight: "600",
   },
   organizerSection: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    marginBottom: 24,
-    paddingVertical: 16,
+    gap: Spacing.md,
+    marginBottom: Spacing.xxl,
+    paddingVertical: Spacing.lg,
     borderTopWidth: 1,
     borderBottomWidth: 1,
     borderColor: "#e0e0e0",
@@ -127,50 +151,52 @@ const styles = StyleSheet.create({
   organizerImage: {
     width: 50,
     height: 50,
-    borderRadius: 25,
+    borderRadius: BorderRadius.circle,
   },
   organizerLabel: {
-    fontSize: 12,
+    fontSize: FontSizes.sm,
     opacity: 0.7,
     marginBottom: 2,
   },
   statsSection: {
     flexDirection: "row",
     justifyContent: "space-around",
-    marginBottom: 24,
-    paddingVertical: 16,
-    backgroundColor: "#f5f5f5",
-    borderRadius: 12,
+    marginBottom: Spacing.xxl,
+    paddingVertical: Spacing.lg,
+    borderRadius: BorderRadius.xl,
+    borderWidth: 1,
+    borderColor: "rgba(128, 128, 128, 0.2)",
   },
   statItem: {
     alignItems: "center",
   },
   statValue: {
-    fontSize: 24,
+    fontSize: FontSizes.xxl,
     fontWeight: "bold",
     marginBottom: 4,
   },
   statLabel: {
-    fontSize: 12,
+    fontSize: FontSizes.sm,
     opacity: 0.7,
   },
   descriptionSection: {
-    marginBottom: 24,
+    marginBottom: Spacing.xxl,
   },
   sectionTitle: {
-    marginBottom: 12,
+    marginBottom: Spacing.md,
   },
   description: {
-    fontSize: 16,
+    fontSize: FontSizes.md,
     lineHeight: 24,
     opacity: 0.8,
   },
   placeholderSection: {
-    padding: 20,
-    backgroundColor: "#f0f0f0",
-    borderRadius: 12,
+    padding: Spacing.xl,
+    borderRadius: BorderRadius.xl,
+    borderWidth: 1,
+    borderColor: "rgba(128, 128, 128, 0.2)",
     alignItems: "center",
-    marginTop: 20,
+    marginTop: Spacing.xl,
   },
   placeholderText: {
     opacity: 0.5,
