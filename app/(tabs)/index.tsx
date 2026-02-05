@@ -1,98 +1,181 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useFocusEffect, useRouter } from "expo-router";
+import { useCallback, useMemo, useState } from "react";
+import { Alert, FlatList, StyleSheet } from "react-native";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { EventCard } from "@/components/event-card";
+import { FilterBar } from "@/components/filter-bar";
+import { ThemedText } from "@/components/themed-text";
+import { ThemedView } from "@/components/themed-view";
+import { mockEvents } from "@/data/mock-events";
+import { EventFilters } from "@/types/event";
+import {
+  addParticipation,
+  getParticipatingEvents,
+  isParticipating,
+} from "@/utils/participation-storage";
 
 export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+  const router = useRouter();
+  const [filters, setFilters] = useState<EventFilters>({
+    searchQuery: "",
+    sortBy: "latest",
+    minParticipants: undefined,
+    verifiedOnly: false,
+  });
+  const [participatingEventIds, setParticipatingEventIds] = useState<string[]>(
+    [],
+  );
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
+  // Load participating events when screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      loadParticipatingEvents();
+    }, []),
+  );
+
+  const loadParticipatingEvents = async () => {
+    const eventIds = await getParticipatingEvents();
+    setParticipatingEventIds(eventIds);
+  };
+
+  // Filter and sort events based on the current filters
+  const filteredEvents = useMemo(() => {
+    let result = [...mockEvents];
+
+    // Apply search filter
+    if (filters.searchQuery.trim()) {
+      const query = filters.searchQuery.toLowerCase();
+      result = result.filter(
+        (event) =>
+          event.name.toLowerCase().includes(query) ||
+          event.description.toLowerCase().includes(query) ||
+          event.organizer.name.toLowerCase().includes(query),
+      );
+    }
+
+    // Apply participant count filter
+    if (filters.minParticipants !== undefined) {
+      result = result.filter(
+        (event) => event.participantCount >= filters.minParticipants!,
+      );
+    }
+
+    // Apply verified filter
+    if (filters.verifiedOnly) {
+      result = result.filter((event) => event.verified);
+    }
+
+    // Apply sorting
+    result.sort((a, b) => {
+      const aTime = a.createdAt.getTime();
+      const bTime = b.createdAt.getTime();
+      return filters.sortBy === "latest" ? bTime - aTime : aTime - bTime;
+    });
+
+    return result;
+  }, [filters]);
+
+  const handleParticipate = async (eventId: string) => {
+    const event = mockEvents.find((e) => e.id === eventId);
+    if (!event) return;
+
+    const participating = await isParticipating(eventId);
+
+    if (participating) {
+      // Already participating, navigate to event page
+      router.push(`/event/${eventId}`);
+    } else {
+      // Show confirmation dialog
+      Alert.alert(
+        "Participate in Event",
+        `Do you want to participate in "${event.name}"?\n\nBy accepting, you agree to the terms and conditions of this event.`,
+        [
+          {
+            text: "Cancel",
+            style: "cancel",
+          },
+          {
+            text: "Accept & Join",
+            onPress: async () => {
+              try {
+                await addParticipation(eventId);
+                await loadParticipatingEvents(); // Refresh the list
+                // Navigate to event page
+                router.push(`/event/${eventId}`);
+              } catch (error) {
+                Alert.alert("Error", "Failed to join event. Please try again.");
+              }
+            },
+          },
+        ],
+      );
+    }
+  };
+
+  return (
+    <ThemedView style={styles.container}>
+      <ThemedView style={styles.header}>
+        <ThemedText type="title" style={styles.headerTitle}>
+          Discover Events
         </ThemedText>
       </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+
+      <FilterBar filters={filters} onFiltersChange={setFilters} />
+
+      <FlatList
+        data={filteredEvents}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <EventCard
+            event={item}
+            onParticipate={handleParticipate}
+            isParticipating={participatingEventIds.includes(item.id)}
+          />
+        )}
+        contentContainerStyle={styles.listContent}
+        ListEmptyComponent={
+          <ThemedView style={styles.emptyContainer}>
+            <ThemedText style={styles.emptyText}>
+              No events found matching your filters.
+            </ThemedText>
+            <ThemedText style={styles.emptySubtext}>
+              Try adjusting your search criteria.
+            </ThemedText>
+          </ThemedView>
+        }
+      />
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
   },
-  stepContainer: {
-    gap: 8,
+  header: {
+    paddingHorizontal: 16,
+    paddingTop: 60,
+    paddingBottom: 16,
+  },
+  headerTitle: {
+    fontSize: 32,
+  },
+  listContent: {
+    padding: 16,
+  },
+  emptyContainer: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingVertical: 60,
+  },
+  emptyText: {
+    fontSize: 18,
+    fontWeight: "600",
     marginBottom: 8,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  emptySubtext: {
+    fontSize: 14,
+    opacity: 0.7,
   },
 });
